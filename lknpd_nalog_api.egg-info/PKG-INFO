@@ -1,0 +1,160 @@
+Metadata-Version: 2.4
+Name: lknpd-nalog-api
+Version: 1.0.0
+Summary: Библиотека для работы с API ЛК НПД (Мой налог)
+Home-page: https://github.com/yourusername/lknpd-nalog-api
+Author: Your Name
+Author-email: your.email@example.com
+License: MIT
+Project-URL: Source, https://github.com/yourusername/lknpd-nalog-api
+Project-URL: Bug Reports, https://github.com/yourusername/lknpd-nalog-api/issues
+Keywords: nalog npd api self-employed receipt
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.6
+Classifier: Programming Language :: Python :: 3.7
+Classifier: Programming Language :: Python :: 3.8
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Topic :: Software Development :: Libraries :: Python Modules
+Requires-Python: >=3.6
+Description-Content-Type: text/markdown
+License-File: LICENSE.txt
+Requires-Dist: requests>=2.25.0
+Requires-Dist: pytz>=2021.1
+Dynamic: author
+Dynamic: author-email
+Dynamic: classifier
+Dynamic: description
+Dynamic: description-content-type
+Dynamic: home-page
+Dynamic: keywords
+Dynamic: license
+Dynamic: license-file
+Dynamic: project-url
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary
+
+# lknpd-nalog-api
+
+Библиотека для формирования и отмены чеков для самозанятых (пользователей "Мой налог")
+
+## Установка
+
+```bash
+pip install lknpd-nalog-api
+```
+
+Или установите из исходников:
+
+```bash
+pip install .
+```
+
+## Методы
+
+### Подключение библиотеки
+
+```python
+from lknpd_nalog_api import LkNpdNalogApi
+
+api = LkNpdNalogApi(
+    'Логин для ЛК ФНС (обязательно)',
+    'Пароль для ЛК ФНС (обязательно)',
+    'Asia/Yekaterinburg'  # Часовой пояс (необязательно, нужен для верного отображения времени в чеке). По умолчанию - Europe/Moscow
+)
+```
+
+### Создание нового чека
+
+```python
+success = api.create_receipt(
+    name='Название товара',
+    amount=149,
+    client_contact_phone=None,
+    client_display_name=None
+)
+```
+
+### Отмена ранее выданного чека
+
+```python
+success = api.cancel_receipt(
+    reason='CANCEL',
+    # CANCEL - Чек сформирован ошибочно
+    # REFUND - Возврат средств
+    receipt_uuid='20aabbccdd'  # ID чека
+)
+```
+
+### Методы данных
+
+```python
+# Наличие ошибок
+print(api.error)
+
+# Сообщения об ошибке
+print(api.error_message)
+print(api.error_exception_message)
+
+# Идентификатор чека (созданного или отмененного)
+print(api.receipt_uuid)
+
+# Ссылка на печатную форму чека
+print(api.receipt_url_print)
+
+# Ссылка на данные чека в JSON
+print(api.receipt_url_json)
+
+# Ответ на запрос
+print(api.response)
+
+# ИНН пользователя
+print(api.inn)
+```
+
+### Валидация
+
+```python
+if not api.error:
+    # Все в порядке
+    print(f"receiptUuid: {api.receipt_uuid}")
+else:
+    # Ошибка
+    print(f"errorMessage: {api.error_message}")
+    print(f"errorExceptionMessage: {api.error_exception_message}")
+```
+
+### Обработка исключений
+
+```python
+from lknpd_nalog_api import (
+    LkNpdNalogApi, 
+    AuthenticationError, 
+    ReceiptError,
+    ConnectionError
+)
+
+try:
+    success = api.create_receipt(
+        name='Товар',
+        amount=100
+    )
+except ConnectionError as e:
+    print(f"Ошибка подключения: {e}")
+except AuthenticationError as e:
+    print(f"Ошибка аутентификации: {e}")
+except ReceiptError as e:
+    print(f"Ошибка при работе с чеком: {e}")
+```
+
+### Пример использования
+
+Примеры использования приведены в `example.py`
+
+```bash
+python example.py
+```
